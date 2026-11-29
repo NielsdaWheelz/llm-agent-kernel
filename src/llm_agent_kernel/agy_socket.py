@@ -18,15 +18,17 @@ def main() -> None:
     # systemd gives the stock CLI the socket directly. The supervisor watches
     # hangup independently of byte forwarding and systemd reaps the whole tree.
     with subprocess.Popen((str(binary), "acp", "--stdio", "--sandbox")) as child:
-        pidfd = os.pidfd_open(child.pid)
         try:
-            events = select.poll()
-            events.register(0, select.POLLRDHUP | select.POLLHUP | select.POLLERR)
-            events.register(pidfd, select.POLLIN)
-            if any(fd == 0 for fd, _ in events.poll()):
-                child.kill()
+            pidfd = os.pidfd_open(child.pid)
+            try:
+                events = select.poll()
+                events.register(0, select.POLLRDHUP | select.POLLHUP | select.POLLERR)
+                events.register(pidfd, select.POLLIN)
+                events.poll()
+            finally:
+                os.close(pidfd)
         finally:
-            os.close(pidfd)
+            child.kill()
 
 
 if __name__ == "__main__":
