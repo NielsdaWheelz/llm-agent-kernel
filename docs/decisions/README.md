@@ -15,3 +15,4 @@
 | [0011](0011-contained-native-host.md) | require a restricted stock host and separate jarvis endpoint | accepted; host qualified, deployment not run |
 | [0012](0012-transient-native-attempts.md) | run disposable native attempts without a host journal | accepted; implemented with controlled proof only, no consumer adopted |
 | [0013](0013-borrowed-native-workspaces.md) | explicit native authority and borrowed workspaces | accepted; source and controlled proof, consumer live qualification separate |
+| [0014](0014-interactive-acp-supervision.md) | supervise interactive acp turns with app receipts | accepted for disabled integration |

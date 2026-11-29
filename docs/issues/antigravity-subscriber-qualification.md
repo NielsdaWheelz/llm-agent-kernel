@@ -1,0 +1,5 @@
+# antigravity subscriber qualification
+
+the plan starts disabled in both apps. controlled protocol and app rehearsals cannot establish stock subscriber behavior, account eligibility or actual model/effort availability on the production hosts. the owner will choose and subscribe an account before live qualification. a credential-free `initialize` on cli 1.5.17 confirmed transport and advertised capabilities only.
+
+resolve by running the post-purchase gate in the [implementation spec](../integrations/antigravity-personal.md) on each intended host using the exact proposed release, private test ingress and disposable data. record enrollment/overage evidence, fresh and resumed turns, delegation and its grants, native permission, real app effects and readback after interruption. cover both models at each offered effort. confirm existing unattended routes and disabled traffic. record and reopen hashed evidence before approving either selector. delete the temporary feature tests only after this proof.
