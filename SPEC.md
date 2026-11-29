@@ -15,6 +15,8 @@ one shared supervisor for jarvis and nexus; truthful provider evidence, durable
 work after cold restart. keep application authority and canonical state in the
 application. codapt supplies native supervision semantics; byte parity and its machine/billing infrastructure are excluded. native workspace
 authority is an explicit provider configuration under adr 0013.
+[adr 0014](docs/decisions/0014-interactive-acp-supervision.md) defines the
+interactive entry point for acp providers with connection-local prompt evidence.
 
 ## 2. dependencies and implementation gate
 
