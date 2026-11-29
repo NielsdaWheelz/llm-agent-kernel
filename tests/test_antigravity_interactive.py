@@ -338,3 +338,41 @@ for line in sys.stdin:
             10,
         )
     assert result == interactive.InteractiveResult("completed", "end_turn", "answer")
+
+
+async def test_bridge_teardown_owns_socket_before_client_task_does(tmp_path, monkeypatch):
+    entered = asyncio.Event()
+
+    async def delayed_client(self, reader, writer):
+        entered.set()
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(interactive._Bridge, "serve", delayed_client)
+    with tempfile.TemporaryDirectory(dir="/tmp") as sockets:
+        request = InteractiveRequest(
+            "close-test",
+            None,
+            tmp_path,
+            interactive.AcpSelection("carbon", "high"),
+            (),
+            "",
+            "test",
+            "1",
+            Path(sockets),
+            (sys.executable,),
+            (),
+            {"type": "object"},
+            1,
+        )
+        bridge = interactive._Bridge(request, cast(interactive.InteractiveApp, object()))
+        peer = None
+        try:
+            async with asyncio.timeout(0.5):
+                async with bridge.listen():
+                    read, peer = await asyncio.open_unix_connection(bridge.path)
+                    await entered.wait()
+                assert await read.read() == b""
+        finally:
+            if peer is not None:
+                peer.close()
+                await peer.wait_closed()

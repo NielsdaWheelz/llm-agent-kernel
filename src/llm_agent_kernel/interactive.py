@@ -114,7 +114,7 @@ class _Bridge:
         self.lost = asyncio.Event()
         self.app_error: InteractiveAppError | None = None
         self.effect: asyncio.Task[Object] | None = None
-        self.clients: set[asyncio.Task[None]] = set()
+        self.clients: dict[asyncio.Task[None], asyncio.StreamWriter] = {}
         self.connected = False
         self.used_live = False
         self.calls: dict[RpcId, tuple[str, Object]] = {}
@@ -141,11 +141,11 @@ class _Bridge:
 
         def connect(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
             if not accepting:
-                writer.close()
+                writer.transport.abort()
                 return
             task = asyncio.create_task(self.serve(reader, writer))
-            self.clients.add(task)
-            task.add_done_callback(self.clients.discard)
+            self.clients[task] = writer
+            task.add_done_callback(lambda done: self.clients.pop(done, None))
 
         server = await asyncio.start_unix_server(
             connect, self.path, limit=2 * 1024 * 1024, start_serving=False
@@ -164,8 +164,9 @@ class _Bridge:
         finally:
             accepting = False
             server.close()
-            clients = tuple(self.clients)
-            for client in clients:
+            clients = dict(self.clients)
+            for client, writer in clients.items():
+                writer.transport.abort()
                 client.cancel()
             await asyncio.gather(*clients, return_exceptions=True)
             await server.wait_closed()
