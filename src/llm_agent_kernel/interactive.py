@@ -277,7 +277,6 @@ class _Bridge:
             try:
                 self.candidate = await self.app.validate_finish(args)
             except ValueError:
-                self.invalid_finish = True
                 result = {"result": _text("invalid final answer", error=True)}
             except Exception as error:
                 raise InteractiveAppError("final-answer validation failed") from error
