@@ -955,7 +955,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "llm-tools", git = "https://github.com/NielsdaWheelz/llm-tools.git?rev=37b7688381161d398b8094795d43bb7c87ca1885" },
-    { name = "provider-runtime", git = "https://github.com/NielsdaWheelz/llm-calling.git?rev=051f597620ec939659ef8031e72ecb87c0220e6e" },
+    { name = "provider-runtime", git = "https://github.com/NielsdaWheelz/llm-calling.git?rev=63b9908a212cefa361eaabba0c6861c9683b5c1f" },
     { name = "pydantic", specifier = ">=2.11,<3" },
 ]
 
@@ -1461,7 +1461,7 @@ wheels = [
 [[package]]
 name = "provider-runtime"
 version = "0.1.0"
-source = { git = "https://github.com/NielsdaWheelz/llm-calling.git?rev=051f597620ec939659ef8031e72ecb87c0220e6e#051f597620ec939659ef8031e72ecb87c0220e6e" }
+source = { git = "https://github.com/NielsdaWheelz/llm-calling.git?rev=63b9908a212cefa361eaabba0c6861c9683b5c1f#63b9908a212cefa361eaabba0c6861c9683b5c1f" }
 dependencies = [
     { name = "aiohttp" },
     { name = "anthropic" },
