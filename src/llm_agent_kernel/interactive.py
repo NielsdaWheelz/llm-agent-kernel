@@ -84,7 +84,9 @@ class InteractiveApp(Protocol):
         """Dispatch through the app. Commit write intent and reply before returning."""
         ...
 
-    async def validate_finish(self, arguments: Object) -> object: ...
+    async def validate_finish(self, arguments: Object) -> object:
+        """Return the accepted value or raise FinishRejected with a public correction."""
+        ...
 
     async def choose_permission(self, permission: InteractivePermission) -> str | None:
         """Publish this live request and wait for the owner. Clear it on exit."""
@@ -95,6 +97,10 @@ class InteractiveApp(Protocol):
 
 class InteractiveAppError(RuntimeError):
     """The app must recover any possibly-sent attempt after this callback defect."""
+
+
+class FinishRejected(ValueError):
+    """An app-authored correction safe to return to the agent on this turn."""
 
 
 async def _app_call[T](operation: Awaitable[T]) -> T:
@@ -276,6 +282,8 @@ class _Bridge:
         if name == "finish":
             try:
                 self.candidate = await self.app.validate_finish(args)
+            except FinishRejected as error:
+                result = {"result": _text(str(error)[:512] or "invalid final answer", error=True)}
             except ValueError:
                 result = {"result": _text("invalid final answer", error=True)}
             except Exception as error:
