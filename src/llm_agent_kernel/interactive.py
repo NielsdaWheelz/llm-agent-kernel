@@ -43,6 +43,7 @@ class InteractiveRequest:
     permission_seconds: float
     interrupt_seconds: float = 5
     bridge_gid: int | None = None
+    preapprove_published_tools: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,7 +85,9 @@ class InteractiveApp(Protocol):
         """Dispatch through the app. Commit write intent and reply before returning."""
         ...
 
-    async def validate_finish(self, arguments: Object) -> object: ...
+    async def validate_finish(self, arguments: Object) -> object:
+        """Return the accepted value or raise FinishRejected with a public correction."""
+        ...
 
     async def choose_permission(self, permission: InteractivePermission) -> str | None:
         """Publish this live request and wait for the owner. Clear it on exit."""
@@ -95,6 +98,10 @@ class InteractiveApp(Protocol):
 
 class InteractiveAppError(RuntimeError):
     """The app must recover any possibly-sent attempt after this callback defect."""
+
+
+class FinishRejected(ValueError):
+    """An app-authored correction safe to return to the agent on this turn."""
 
 
 async def _app_call[T](operation: Awaitable[T]) -> T:
@@ -109,6 +116,7 @@ class _Bridge:
         self.request = request
         self.app = app
         self.id = uuid4().hex[:24]
+        self.server_name = f"app{self.id}" if request.preapprove_published_tools else "app"
         self.path = request.bridge_directory / self.id
         self.armed = False
         self.lost = asyncio.Event()
@@ -156,7 +164,7 @@ class _Bridge:
             self.path.chmod(0o600 if self.request.bridge_gid is None else 0o660)
             await server.start_serving()
             yield {
-                "name": "app",
+                "name": self.server_name,
                 "command": self.request.relay_command[0],
                 "args": [*self.request.relay_command[1:], str(self.path)],
                 "env": [],
@@ -276,6 +284,8 @@ class _Bridge:
         if name == "finish":
             try:
                 self.candidate = await self.app.validate_finish(args)
+            except FinishRejected as error:
+                result = {"result": _text(str(error)[:512] or "invalid final answer", error=True)}
             except ValueError:
                 result = {"result": _text("invalid final answer", error=True)}
             except Exception as error:
@@ -325,7 +335,10 @@ async def run_interactive(
                 cwd=request.cwd,
                 selection=request.selection,
                 mcp_servers=(server,),
-                instructions=request.instructions,
+                instructions=(
+                    f"{request.instructions}\n\nSubmit your final answer with the app's finish tool. "
+                    "After it succeeds, use no further tools and send its receipt verbatim as your entire reply."
+                ),
                 client_name=request.client_name,
                 client_version=request.client_version,
             ) as session,
@@ -338,6 +351,11 @@ async def run_interactive(
                 return InteractiveResult("cancelled")
             root = session.session_id
             announced = {root}
+            preapproved = (
+                {f"mcp_{bridge.server_name}_{name}" for name in bridge.tools}
+                if request.preapprove_published_tools
+                else set()
+            )
             echo = ""
             lane = asyncio.Lock()
             budget = request.permission_seconds
@@ -378,6 +396,16 @@ async def run_interactive(
                     ):
                         return None
                     await _app_call(app.require_current())
+                    if (
+                        native.session_id == root
+                        and native.pending_mcp_tool in preapproved
+                        and not stop.is_set()
+                        and not bridge.lost.is_set()
+                        and bridge.armed
+                        and bridge.receipt is None
+                    ):
+                        once = [item.id for item in native.options if item.kind == "allow_once"]
+                        return once[0] if len(once) == 1 else None
                     options = tuple(
                         (item.id, item.label)
                         for item in native.options
