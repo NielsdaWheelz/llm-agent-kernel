@@ -18,7 +18,7 @@ classifiers = [
 ]
 dependencies = [
     "llm-tools @ git+https://github.com/NielsdaWheelz/llm-tools.git@37b7688381161d398b8094795d43bb7c87ca1885",
-    "provider-runtime @ git+https://github.com/NielsdaWheelz/llm-calling.git@4c8b9d1a1b42ff0178c61dfb0ff49ba41cdfe193",
+    "provider-runtime @ git+https://github.com/NielsdaWheelz/llm-calling.git@5fb2db1bcd48a99085388aa2474b9b633bf719f2",
     "pydantic>=2.11,<3",
 ]
 

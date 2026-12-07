@@ -252,7 +252,9 @@ for line in sys.stdin:
             relay = subprocess.Popen(
                 [decl["command"], *decl["args"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             )
-            assert params["_meta"]["antigravity"]["systemPrompt"]["append"] == "app role"
+            instructions = params["_meta"]["antigravity"]["systemPrompt"]["append"]
+            assert instructions.splitlines()[0] == "app role"
+            assert "send its receipt verbatim as your entire reply" in instructions
         elif params["configId"] == "model":
             model = params["value"]
         else:
